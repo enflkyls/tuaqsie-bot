@@ -24,6 +24,17 @@ db.exec(`
         tarih    TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS maazeretler (
+        message_id     TEXT PRIMARY KEY,
+        user_id        TEXT NOT NULL,
+        gun            INTEGER NOT NULL,
+        aciklama       TEXT NOT NULL,
+        durum          TEXT NOT NULL DEFAULT 'bekliyor' CHECK (durum IN ('bekliyor', 'onaylandi', 'reddedildi')),
+        karar_veren    TEXT,
+        karar_aciklama TEXT,
+        tarih          TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS yoklamalar (
         message_id TEXT PRIMARY KEY,
         saat       TEXT NOT NULL,
@@ -167,4 +178,30 @@ const yoklama = {
     },
 };
 
-module.exports = { db, mesai, maas, yoklama };
+// ==================================================
+// MAAZERET
+// ==================================================
+
+const maazeret = {
+    olustur({ messageId, userId, gun, aciklama }) {
+        db.prepare(`
+            INSERT INTO maazeretler (message_id, user_id, gun, aciklama, tarih)
+            VALUES (?, ?, ?, ?, ?)
+        `).run(messageId, userId, gun, aciklama, new Date().toISOString());
+    },
+
+    getir(messageId) {
+        return db.prepare('SELECT * FROM maazeretler WHERE message_id = ?').get(messageId);
+    },
+
+    /** @returns {boolean} true: karar kaydedildi, false: zaten karara bağlanmış */
+    karar({ messageId, durum, kararVeren, kararAciklama }) {
+        return db.prepare(`
+            UPDATE maazeretler
+            SET durum = ?, karar_veren = ?, karar_aciklama = ?
+            WHERE message_id = ? AND durum = 'bekliyor'
+        `).run(durum, kararVeren, kararAciklama, messageId).changes > 0;
+    },
+};
+
+module.exports = { db, maazeret, mesai, maas, yoklama };
