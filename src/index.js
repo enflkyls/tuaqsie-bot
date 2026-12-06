@@ -5,6 +5,7 @@ const { Client, Collection, Events, GatewayIntentBits, MessageFlags, PermissionF
 const config = require('./config');
 const { yoneticiMi } = require('./lib/yardimcilar');
 const { butonIsle } = require('./interactions/butonlar');
+const { modalIsle } = require('./interactions/maazeret');
 
 if (!config.token) {
     console.error('❌ DISCORD_TOKEN bulunamadı! .env dosyasını kontrol et.');
@@ -88,6 +89,11 @@ client.on(Events.InteractionCreate, async (interaction) => {
 
         if (interaction.isButton()) {
             await butonIsle(interaction);
+            return;
+        }
+
+        if (interaction.isModalSubmit()) {
+            await modalIsle(interaction);
         }
     } catch (hata) {
         console.error('Komut hatası:', hata);
