@@ -19,6 +19,7 @@ const client = new Client({
     intents: [
         GatewayIntentBits.Guilds,
         GatewayIntentBits.GuildVoiceStates, // /sesegir için gerekli
+        GatewayIntentBits.GuildMembers,     // /dm-rol için gerekli (Portal'dan açılmalı)
     ],
 });
 

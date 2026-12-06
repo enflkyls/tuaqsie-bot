@@ -24,6 +24,7 @@ const KATEGORILER = [
     ['⚙️ BOT YÖNETİMİ', [
         ['/durum', 'Bot durumunu değiştir'],
         ['/dm', 'Özel mesaj gönder'],
+        ['/dm-rol', 'Mesai rolündekilere toplu DM'],
     ]],
     ['🔊 SES SİSTEMİ', [
         ['/sesegir', 'Ses kanalına gir'],
