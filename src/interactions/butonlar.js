@@ -3,6 +3,8 @@ const { mesai, yoklama } = require('../database');
 const { sureHesapla, mesaiRolunde } = require('../lib/yardimcilar');
 const MESAI = require('../lib/mesaiPaneli');
 const YOKLAMA = require('../lib/yoklamaPaneli');
+const MAAZERET = require('../lib/maazeretPaneli');
+const { kararFormuAc } = require('./maazeret');
 
 // customId -> işleyici
 const isleyiciler = {
@@ -30,6 +32,10 @@ const isleyiciler = {
             flags: MessageFlags.Ephemeral,
         });
     },
+
+    // ---------------- MAAZERET ----------------
+    [MAAZERET.BUTON.onayla]: (interaction) => kararFormuAc(interaction, 'onaylandi'),
+    [MAAZERET.BUTON.reddet]: (interaction) => kararFormuAc(interaction, 'reddedildi'),
 
     // ---------------- YOKLAMA ----------------
     [YOKLAMA.BUTON.katil]: (interaction) => yoklamaGuncelle(interaction, 'katil'),
