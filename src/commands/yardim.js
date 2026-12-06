@@ -18,6 +18,9 @@ const KATEGORILER = [
         ['/maas-ekle', 'Kişiye maaş ekle / güncelle'],
         ['/maas-kaldir', 'Kişiyi maaş listesinden çıkar'],
     ]],
+    ['📝 MAAZERET SİSTEMİ', [
+        ['/maazeret-bildir', 'Maazeret bildir (en fazla 3 gün)'],
+    ]],
     ['🚨 GÖREV SİSTEMİ', [
         ['/gorevcagrisi', 'Görev çağrısı gönder'],
     ]],
