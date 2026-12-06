@@ -1,0 +1,60 @@
+const { MessageFlags } = require('discord.js');
+const { mesai, yoklama } = require('../database');
+const { sureHesapla } = require('../lib/yardimcilar');
+const MESAI = require('../lib/mesaiPaneli');
+const YOKLAMA = require('../lib/yoklamaPaneli');
+
+// customId -> işleyici
+const isleyiciler = {
+    // ---------------- MESAİ PANELİ ----------------
+    async [MESAI.BUTON.baslat](interaction) {
+        const basladi = mesai.baslat(interaction.user.id);
+
+        await interaction.reply({
+            content: basladi ? '🟢 Mesain başlatıldı!' : '❌ Zaten mesai içerisindesin!',
+            flags: MessageFlags.Ephemeral,
+        });
+    },
+
+    async [MESAI.BUTON.durdur](interaction) {
+        const gecen = mesai.durdur(interaction.user.id);
+
+        await interaction.reply({
+            content: gecen === null
+                ? '❌ Aktif mesain bulunmuyor!'
+                : `🔴 Mesain durduruldu!\nGeçen süre: ${sureHesapla(gecen)}`,
+            flags: MessageFlags.Ephemeral,
+        });
+    },
+
+    // ---------------- YOKLAMA ----------------
+    [YOKLAMA.BUTON.katil]: (interaction) => yoklamaGuncelle(interaction, 'katil'),
+    [YOKLAMA.BUTON.katilma]: (interaction) => yoklamaGuncelle(interaction, 'katilma'),
+};
+
+async function yoklamaGuncelle(interaction, durum) {
+    const messageId = interaction.message.id;
+
+    if (!yoklama.getir(messageId)) {
+        await interaction.reply({ content: '❌ Bu yoklama artık geçerli değil.', flags: MessageFlags.Ephemeral });
+        return;
+    }
+
+    yoklama.durumDegistir(messageId, interaction.user.id, durum);
+
+    await interaction.update({
+        embeds: [YOKLAMA.yoklamaEmbed(yoklama.getir(messageId))],
+        components: [YOKLAMA.yoklamaButonlari()],
+    });
+}
+
+/** @returns {boolean} buton bu dosyada tanımlıysa true */
+async function butonIsle(interaction) {
+    const isleyici = isleyiciler[interaction.customId];
+    if (!isleyici) return false;
+
+    await isleyici(interaction);
+    return true;
+}
+
+module.exports = { butonIsle };

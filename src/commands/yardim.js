@@ -1,0 +1,59 @@
+const { SlashCommandBuilder, EmbedBuilder, MessageFlags } = require('discord.js');
+const config = require('../config');
+
+const KATEGORILER = [
+    ['📋 PERSONEL SİSTEMİ', [
+        ['/rollcall', 'Personel yoklaması'],
+    ]],
+    ['⏱️ MESAİ SİSTEMİ', [
+        ['/mesai-panel', 'Mesai paneli'],
+        ['/mesai-baslat', 'Mesai başlat'],
+        ['/mesai-durdur', 'Mesai durdur'],
+        ['/mesai-istatistik', 'Mesai istatistiği'],
+        ['/mesai-kontrol', 'Personel kontrolü'],
+    ]],
+    ['💰 MAAŞ SİSTEMİ', [
+        ['/maas-listesi', 'Maaş listesini göster'],
+        ['/maas-listesi-ekle', 'Listeye kayıt ekle'],
+        ['/maas-listesi-kaldir', 'Listeden kayıt kaldır'],
+    ]],
+    ['🚨 GÖREV SİSTEMİ', [
+        ['/gorevcagrisi', 'Manuel görev çağrısı'],
+        ['/otomatik-baslat', 'Otomatik çağrıyı başlat'],
+        ['/otomatik-durdur', 'Otomatik çağrıyı durdur'],
+    ]],
+    ['⚙️ BOT YÖNETİMİ', [
+        ['/durum', 'Bot durumunu değiştir'],
+        ['/dm', 'Özel mesaj gönder'],
+    ]],
+    ['🔊 SES SİSTEMİ', [
+        ['/sesegir', 'Ses kanalına gir'],
+        ['/sestenayril', 'Ses kanalından ayrıl'],
+    ]],
+    ['❓ DİĞER', [
+        ['/yardim', 'Komut listesi'],
+    ]],
+];
+
+const ACIKLAMA = KATEGORILER
+    .map(([baslik, komutlar]) =>
+        `**${baslik}**\n` + komutlar.map(([ad, acik]) => `\`${ad}\` - ${acik}`).join('\n'))
+    .join('\n\n');
+
+module.exports = [
+    {
+        data: new SlashCommandBuilder()
+            .setName('yardim')
+            .setDescription('Botun bütün komutlarını gösterir.'),
+
+        async execute(interaction) {
+            const embed = new EmbedBuilder()
+                .setTitle('🏢 TUAQSIE HOLDING • BOT KOMUTLARI')
+                .setDescription(ACIKLAMA)
+                .setColor(config.renkler.koyuMavi)
+                .setFooter({ text: 'Tuaqsie Holding • Yönetim Sistemi' });
+
+            await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
+        },
+    },
+];

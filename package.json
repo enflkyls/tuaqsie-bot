@@ -1,0 +1,20 @@
+{
+  "name": "tuaqsie-bot",
+  "version": "1.0.0",
+  "description": "Tuaqsie Holding Discord botu (discord.js v14)",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@discordjs/voice": "^0.19.2",
+    "better-sqlite3": "^13.2.0",
+    "discord.js": "^14.28.1",
+    "dotenv": "^16.6.1"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "private": true
+}
