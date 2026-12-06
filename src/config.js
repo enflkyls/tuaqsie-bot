@@ -7,8 +7,9 @@ module.exports = {
     token: process.env.DISCORD_TOKEN,
 
     kanallar: {
-        gorevCagrisi: '1578496193544323184',
-        yoklama: '1578471949607116871',
+        gorevCagrisi: process.env.GOREV_CAGRISI_KANAL_ID || '1578496193544323184',
+        yoklama: process.env.YOKLAMA_KANAL_ID || '1578471949607116871',
+        maazeret: process.env.MAAZERET_KANAL_ID || '1579106286631518268',
     },
 
     fotograf:
@@ -23,5 +24,7 @@ module.exports = {
         koyuMavi: 0x206694,
         mavi: 0x3498db,
         altin: 0xf1c40f,
+        yesil: 0x2ecc71,
+        kirmizi: 0xe74c3c,
     },
 };
