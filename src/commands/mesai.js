@@ -1,12 +1,21 @@
 const { SlashCommandBuilder, EmbedBuilder, MessageFlags } = require('discord.js');
 const config = require('../config');
 const { mesai } = require('../database');
-const { sureHesapla, yoneticiMi } = require('../lib/yardimcilar');
+const { sureHesapla, mesaiRolunde } = require('../lib/yardimcilar');
 const { mesaiPanelEmbed, mesaiButonlari } = require('../lib/mesaiPaneli');
 
 function saatDakika() {
     return new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 }
+
+function rolYok(interaction) {
+    return interaction.reply({
+        content: '❌ Mesai sistemini sadece yetkili rol kullanabilir.',
+        flags: MessageFlags.Ephemeral,
+    });
+}
+
+const LISTE_SINIRI = 40;
 
 module.exports = [
     // ==================================================
@@ -18,6 +27,8 @@ module.exports = [
             .setDescription('Kendi mesaini başlatır.'),
 
         async execute(interaction) {
+            if (!mesaiRolunde(interaction)) return rolYok(interaction);
+
             const basladi = mesai.baslat(interaction.user.id);
 
             await interaction.reply({
@@ -38,6 +49,8 @@ module.exports = [
             .setDescription('Kendi mesaini durdurur.'),
 
         async execute(interaction) {
+            if (!mesaiRolunde(interaction)) return rolYok(interaction);
+
             const gecen = mesai.durdur(interaction.user.id);
 
             await interaction.reply({
@@ -50,40 +63,46 @@ module.exports = [
     },
 
     // ==================================================
-    // /mesai-istatistik
+    // /mesai-istatistik  →  mesai rolündekilerin herkese açık listesi
     // ==================================================
     {
         data: new SlashCommandBuilder()
             .setName('mesai-istatistik')
-            .setDescription('Mesai istatistiklerini gösterir.')
-            .addUserOption((o) =>
-                o.setName('kullanici').setDescription('Kontrol edilecek personel')),
+            .setDescription('Mesai rolündeki personelin mesai listesini gösterir.'),
 
         async execute(interaction) {
-            const secilen = interaction.options.getUser('kullanici');
+            await interaction.deferReply();
 
-            if (secilen && secilen.id !== interaction.user.id && !yoneticiMi(interaction)) {
-                await interaction.reply({
-                    content: '❌ Başka personelin istatistiğini sadece yöneticiler görebilir.',
-                    flags: MessageFlags.Ephemeral,
-                });
-                return;
-            }
-
-            const hedef = secilen ?? interaction.user;
-            const { toplam, aktif } = mesai.bilgi(hedef.id);
+            // Rolü kaybedenler / sunucudan çıkanlar listeden düşer
+            const sonuclar = await Promise.all(
+                mesai.liste().map(async (k) => {
+                    const uye = await interaction.guild.members.fetch(k.userId).catch(() => null);
+                    return uye?.roles.cache.has(config.roller.mesai) ? k : null;
+                }),
+            );
+            const liste = sonuclar.filter(Boolean);
 
             const embed = new EmbedBuilder()
                 .setTitle('📊 TUAQSIE HOLDING • MESAİ İSTATİSTİĞİ')
                 .setColor(config.renkler.koyuMavi)
-                .addFields(
-                    { name: '👤 Personel', value: `${hedef}` },
-                    { name: '⏱️ Toplam Mesai', value: sureHesapla(toplam), inline: true },
-                    { name: '📌 Durum', value: aktif ? '🟢 Aktif' : '🔴 Pasif', inline: true },
-                )
                 .setTimestamp();
 
-            await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
+            if (liste.length === 0) {
+                embed.setDescription('Henüz kayıtlı mesai bulunmuyor.');
+            } else {
+                const satirlar = liste.slice(0, LISTE_SINIRI).map((k, i) =>
+                    `**${i + 1}.** <@${k.userId}> • ${sureHesapla(k.toplam)} • ${k.aktif ? '🟢 Aktif' : '🔴 Pasif'}`);
+
+                if (liste.length > LISTE_SINIRI) {
+                    satirlar.push(`... ve ${liste.length - LISTE_SINIRI} kişi daha`);
+                }
+
+                embed
+                    .setDescription(satirlar.join('\n'))
+                    .setFooter({ text: `Toplam ${liste.length} personel` });
+            }
+
+            await interaction.editReply({ embeds: [embed], allowedMentions: { parse: [] } });
         },
     },
 

@@ -1,6 +1,5 @@
 const { EmbedBuilder } = require('discord.js');
 const config = require('../config');
-const { ayarlar } = require('../database');
 const { kanalBul } = require('./yardimcilar');
 
 // ==================================================
@@ -50,9 +49,7 @@ async function gorevGonder(client) {
 
     try {
         await kanal.send({
-            content: '@everyone',
             embeds: [gorevEmbed()],
-            allowedMentions: { parse: ['everyone'] },
         });
         return true;
     } catch (hata) {
@@ -61,44 +58,4 @@ async function gorevGonder(client) {
     }
 }
 
-// ==================================================
-// OTOMATİK GÖREV ÇAĞRISI
-// Sadece /otomatik-baslat ile aktif olur.
-// Her 25 dakikada bir gönderir, kendi kendine kapanmaz.
-// ==================================================
-
-let kontrolCalisiyor = false;
-
-async function otomatikKontrol(client) {
-    if (kontrolCalisiyor) return;
-    kontrolCalisiyor = true;
-
-    try {
-        if (ayarlar.oku('otomatik_aktif', '0') !== '1') return;
-
-        const sonGonderim = ayarlar.oku('son_gorev');
-        if (!sonGonderim) return;
-
-        const sonZaman = new Date(sonGonderim);
-        if (Number.isNaN(sonZaman.getTime())) {
-            console.error('Son görev zamanı okunamadı!');
-            return;
-        }
-
-        const aralikMs = config.otomatikGorev.aralikDakika * 60 * 1000;
-        if (Date.now() - sonZaman.getTime() < aralikMs) return;
-
-        if (await gorevGonder(client)) {
-            ayarlar.yaz('son_gorev', new Date().toISOString());
-            console.log('Otomatik görev çağrısı gönderildi!');
-        }
-    } finally {
-        kontrolCalisiyor = false;
-    }
-}
-
-function otomatikGorevBaslat(client) {
-    setInterval(() => otomatikKontrol(client), config.otomatikGorev.kontrolSaniye * 1000);
-}
-
-module.exports = { gorevEmbed, gorevGonder, otomatikGorevBaslat };
+module.exports = { gorevEmbed, gorevGonder };

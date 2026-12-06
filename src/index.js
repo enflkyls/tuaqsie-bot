@@ -4,7 +4,6 @@ const { Client, Collection, Events, GatewayIntentBits, MessageFlags, PermissionF
 
 const config = require('./config');
 const { yoneticiMi } = require('./lib/yardimcilar');
-const { otomatikGorevBaslat } = require('./lib/gorevCagrisi');
 const { butonIsle } = require('./interactions/butonlar');
 
 if (!config.token) {
@@ -55,17 +54,12 @@ client.once(Events.ClientReady, async (c) => {
         console.error('Slash komutları yüklenemedi:', hata);
     }
 
-    otomatikGorevBaslat(c);
-
     console.log('======================================');
     console.log(`BOT: ${c.user.tag}`);
     console.log('KURUM: TUAQSIE HOLDING');
     console.log('DURUM: AKTİF');
     console.log('MESAİ SİSTEMİ: AKTİF');
     console.log('MAAŞ LİSTESİ: AKTİF');
-    console.log('OTOMATİK GÖREV: KONTROLLÜ');
-    console.log(`GÖREV ARALIĞI: ${config.otomatikGorev.aralikDakika} DAKİKA`);
-    console.log('OTOMATİK KAPANMA: YOK');
     console.log('======================================');
 });
 

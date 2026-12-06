@@ -1,6 +1,6 @@
 const { MessageFlags } = require('discord.js');
 const { mesai, yoklama } = require('../database');
-const { sureHesapla } = require('../lib/yardimcilar');
+const { sureHesapla, mesaiRolunde } = require('../lib/yardimcilar');
 const MESAI = require('../lib/mesaiPaneli');
 const YOKLAMA = require('../lib/yoklamaPaneli');
 
@@ -8,6 +8,8 @@ const YOKLAMA = require('../lib/yoklamaPaneli');
 const isleyiciler = {
     // ---------------- MESAİ PANELİ ----------------
     async [MESAI.BUTON.baslat](interaction) {
+        if (!mesaiRolunde(interaction)) return rolYok(interaction);
+
         const basladi = mesai.baslat(interaction.user.id);
 
         await interaction.reply({
@@ -17,6 +19,8 @@ const isleyiciler = {
     },
 
     async [MESAI.BUTON.durdur](interaction) {
+        if (!mesaiRolunde(interaction)) return rolYok(interaction);
+
         const gecen = mesai.durdur(interaction.user.id);
 
         await interaction.reply({
@@ -31,6 +35,13 @@ const isleyiciler = {
     [YOKLAMA.BUTON.katil]: (interaction) => yoklamaGuncelle(interaction, 'katil'),
     [YOKLAMA.BUTON.katilma]: (interaction) => yoklamaGuncelle(interaction, 'katilma'),
 };
+
+function rolYok(interaction) {
+    return interaction.reply({
+        content: '❌ Mesai sistemini sadece yetkili rol kullanabilir.',
+        flags: MessageFlags.Ephemeral,
+    });
+}
 
 async function yoklamaGuncelle(interaction, durum) {
     const messageId = interaction.message.id;

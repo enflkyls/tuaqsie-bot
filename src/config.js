@@ -14,9 +14,9 @@ module.exports = {
     fotograf:
         'https://cdn.discordapp.com/attachments/1578448756452630649/1578477854847402057/c3851d463361b1cc625e06c32de212cd.webp',
 
-    otomatikGorev: {
-        aralikDakika: 25,     // Kaç dakikada bir çağrı atılacak
-        kontrolSaniye: 60,    // Kaç saniyede bir kontrol edilecek
+    // Sadece bu roldekilerin mesaisi tutulur ve istatistikte görünür
+    roller: {
+        mesai: process.env.MESAI_ROL_ID || '1578449471501508668',
     },
 
     renkler: {

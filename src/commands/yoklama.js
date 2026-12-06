@@ -32,10 +32,8 @@ module.exports = [
             const mekan = interaction.options.getString('mekan', true);
 
             const mesaj = await kanal.send({
-                content: '@everyone',
                 embeds: [yoklamaEmbed({ saat, mekan, katilanlar: [], katilmayanlar: [] })],
                 components: [yoklamaButonlari()],
-                allowedMentions: { parse: ['everyone'] },
             });
 
             yoklama.olustur(mesaj.id, saat, mekan);

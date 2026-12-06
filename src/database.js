@@ -15,16 +15,13 @@ db.exec(`
         toplam_saniye INTEGER NOT NULL DEFAULT 0
     );
 
-    CREATE TABLE IF NOT EXISTS maas_listesi (
-        id       INTEGER PRIMARY KEY AUTOINCREMENT,
-        gorev    TEXT NOT NULL,
+    CREATE TABLE IF NOT EXISTS maas_kisileri (
+        user_id  TEXT PRIMARY KEY,
+        rutbe    TEXT NOT NULL,
         miktar   INTEGER NOT NULL,
-        aciklama TEXT
-    );
-
-    CREATE TABLE IF NOT EXISTS ayarlar (
-        anahtar TEXT PRIMARY KEY,
-        deger   TEXT
+        aciklama TEXT,
+        ekleyen  TEXT,
+        tarih    TEXT NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS yoklamalar (
@@ -40,22 +37,6 @@ db.exec(`
         PRIMARY KEY (message_id, user_id)
     );
 `);
-
-// ==================================================
-// AYARLAR
-// ==================================================
-
-const ayarlar = {
-    oku(anahtar, varsayilan = null) {
-        const kayit = db.prepare('SELECT deger FROM ayarlar WHERE anahtar = ?').get(anahtar);
-        return kayit ? kayit.deger : varsayilan;
-    },
-
-    yaz(anahtar, deger) {
-        db.prepare('INSERT OR REPLACE INTO ayarlar (anahtar, deger) VALUES (?, ?)')
-            .run(anahtar, String(deger));
-    },
-};
 
 // ==================================================
 // MESAİ
@@ -96,6 +77,13 @@ const mesai = {
         return gecen;
     },
 
+    /** Tüm kayıtlar, toplam süreye göre çoktan aza. */
+    liste() {
+        return db.prepare('SELECT user_id FROM mesailer').all()
+            .map((k) => ({ userId: k.user_id, ...this.bilgi(k.user_id) }))
+            .sort((x, y) => y.toplam - x.toplam);
+    },
+
     /** @returns {{ toplam: number, aktif: boolean }} */
     bilgi(userId) {
         const kayit = this.getir(userId);
@@ -113,26 +101,29 @@ function gecenSaniye(isoTarih) {
 }
 
 // ==================================================
-// MAAŞ LİSTESİ
+// MAAŞ (kişi bazlı)
 // ==================================================
 
 const maas = {
     listele() {
-        return db.prepare('SELECT * FROM maas_listesi ORDER BY miktar DESC').all();
+        return db.prepare('SELECT * FROM maas_kisileri ORDER BY miktar DESC').all();
     },
 
-    ekle(gorev, miktar, aciklama) {
-        db.prepare('INSERT INTO maas_listesi (gorev, miktar, aciklama) VALUES (?, ?, ?)')
-            .run(gorev, miktar, aciklama);
+    getir(userId) {
+        return db.prepare('SELECT * FROM maas_kisileri WHERE user_id = ?').get(userId);
     },
 
-    /** @returns {boolean} true: silindi, false: bulunamadı */
-    kaldir(gorev) {
-        const kayit = db.prepare('SELECT id FROM maas_listesi WHERE gorev = ?').get(gorev);
-        if (!kayit) return false;
+    /** Kişi zaten listedeyse bilgilerini günceller. */
+    ekle({ userId, rutbe, miktar, aciklama, ekleyen }) {
+        db.prepare(`
+            INSERT OR REPLACE INTO maas_kisileri (user_id, rutbe, miktar, aciklama, ekleyen, tarih)
+            VALUES (?, ?, ?, ?, ?, ?)
+        `).run(userId, rutbe, miktar, aciklama, ekleyen, new Date().toISOString());
+    },
 
-        db.prepare('DELETE FROM maas_listesi WHERE id = ?').run(kayit.id);
-        return true;
+    /** @returns {boolean} true: silindi, false: kişi listede yok */
+    kaldir(userId) {
+        return db.prepare('DELETE FROM maas_kisileri WHERE user_id = ?').run(userId).changes > 0;
     },
 };
 
@@ -176,4 +167,4 @@ const yoklama = {
     },
 };
 
-module.exports = { db, ayarlar, mesai, maas, yoklama };
+module.exports = { db, mesai, maas, yoklama };

@@ -41,4 +41,12 @@ function sayiFormatla(sayi) {
     return sayi.toLocaleString('en-US');
 }
 
-module.exports = { sureHesapla, kanalBul, mentionListesi, yoneticiMi, sayiFormatla };
+/** Kullanıcı mesai rolüne sahip mi? */
+function mesaiRolunde(interaction) {
+    const roller = interaction.member?.roles;
+    if (!roller) return false;
+    const id = require('../config').roller.mesai;
+    return Array.isArray(roller) ? roller.includes(id) : roller.cache.has(id);
+}
+
+module.exports = { mesaiRolunde, sureHesapla, kanalBul, mentionListesi, yoneticiMi, sayiFormatla };

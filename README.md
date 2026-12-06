@@ -21,10 +21,10 @@ src/
 ├── config.js             → Kanal ID'leri, renkler, görev aralığı
 ├── database.js           → SQLite tabloları ve tüm DB işlemleri
 ├── commands/             → Slash komutları (kategori kategori)
-│   ├── gorev.js          → /gorevcagrisi, /otomatik-baslat, /otomatik-durdur
+│   ├── gorev.js          → /gorevcagrisi
 │   ├── yoklama.js        → /rollcall
 │   ├── mesai.js          → /mesai-* komutları
-│   ├── maas.js           → /maas-listesi*
+│   ├── maas.js           → /maas-listesi, /maas-bilgi, /maas-ekle, /maas-kaldir
 │   ├── yonetim.js        → /durum, /dm
 │   ├── ses.js            → /sesegir, /sestenayril
 │   └── yardim.js         → /yardim
