@@ -1,7 +1,6 @@
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const config = require('../config');
 
-<<<<<<< HEAD
 const ONEK = 'maazeret:';
 const FORM_ID = `${ONEK}form`;
 const KARAR_FORM_ONEK = `${ONEK}karar:`; // maazeret:karar:<onaylandi|reddedildi>:<mesajId>
@@ -9,14 +8,6 @@ const KARAR_FORM_ONEK = `${ONEK}karar:`; // maazeret:karar:<onaylandi|reddedildi
 const BUTON = {
     onayla: `${ONEK}onayla`,
     reddet: `${ONEK}reddet`,
-=======
-const FORM_ID = 'maazeret:form';
-const KARAR_FORM_ONEK = 'maazeret:karar:'; // maazeret:karar:<onaylandi|reddedildi>:<mesajId>
-
-const BUTON = {
-    onayla: 'maazeret:onayla',
-    reddet: 'maazeret:reddet',
->>>>>>> 78edf61f6c03847c63e6353c899cae1f2ff7f058
 };
 
 const DURUM = {
@@ -85,10 +76,6 @@ function maazeretDmEmbed(kayit) {
 }
 
 module.exports = {
-<<<<<<< HEAD
     ONEK, FORM_ID, KARAR_FORM_ONEK, BUTON,
-=======
-    FORM_ID, KARAR_FORM_ONEK, BUTON,
->>>>>>> 78edf61f6c03847c63e6353c899cae1f2ff7f058
     maazeretEmbed, kararButonlari, maazeretDmEmbed,
 };

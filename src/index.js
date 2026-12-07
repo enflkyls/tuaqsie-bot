@@ -2,13 +2,8 @@ const { Client, Events, GatewayIntentBits, MessageFlags } = require('discord.js'
 
 const config = require('./config');
 const { yoneticiMi } = require('./lib/yardimcilar');
-<<<<<<< HEAD
 const { komutlariYukle } = require('./lib/komutYukleyici');
 const { etkilesimIsle } = require('./interactions');
-=======
-const { butonIsle } = require('./interactions/butonlar');
-const { modalIsle } = require('./interactions/maazeret');
->>>>>>> 78edf61f6c03847c63e6353c899cae1f2ff7f058
 
 if (!config.token) {
     console.error('❌ DISCORD_TOKEN bulunamadı! .env dosyasını kontrol et.');
@@ -86,34 +81,9 @@ async function hataBildir(interaction, hata) {
 client.on(Events.InteractionCreate, async (interaction) => {
     try {
         if (interaction.isChatInputCommand()) {
-<<<<<<< HEAD
             await komutIsle(interaction);
         } else {
             await etkilesimIsle(interaction);
-=======
-            const komut = client.commands.get(interaction.commandName);
-            if (!komut) return;
-
-            if (komut.adminOnly && !yoneticiMi(interaction)) {
-                await interaction.reply({
-                    content: '❌ Bu komutu kullanmak için yönetici olmalısın.',
-                    flags: MessageFlags.Ephemeral,
-                });
-                return;
-            }
-
-            await komut.execute(interaction);
-            return;
-        }
-
-        if (interaction.isButton()) {
-            await butonIsle(interaction);
-            return;
-        }
-
-        if (interaction.isModalSubmit()) {
-            await modalIsle(interaction);
->>>>>>> 78edf61f6c03847c63e6353c899cae1f2ff7f058
         }
     } catch (hata) {
         await hataBildir(interaction, hata);

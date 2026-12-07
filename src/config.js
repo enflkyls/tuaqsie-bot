@@ -10,14 +10,11 @@ module.exports = {
         gorevCagrisi: process.env.GOREV_CAGRISI_KANAL_ID || '1578496193544323184',
         yoklama: process.env.YOKLAMA_KANAL_ID || '1578471949607116871',
         maazeret: process.env.MAAZERET_KANAL_ID || '1579106286631518268',
-<<<<<<< HEAD
     },
 
     roller: {
         // Günlük rapor ve toplu DM (/dm-rol) bu role göre çalışır
         personel: process.env.PERSONEL_ROL_ID || '1578449471501508668',
-=======
->>>>>>> 78edf61f6c03847c63e6353c899cae1f2ff7f058
     },
 
     fotograf:
