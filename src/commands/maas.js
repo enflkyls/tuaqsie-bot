@@ -1,21 +1,22 @@
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const config = require('../config');
 const { maas } = require('../database');
-const { sayiFormatla } = require('../lib/yardimcilar');
+const { BILDIRIMSIZ, sayiFormatla } = require('../lib/yardimcilar');
 
-// Etiketler görünsün ama kimseye bildirim gitmesin
-const BILDIRIMSIZ = { parse: [] };
+const KATEGORI = '💰 MAAŞ SİSTEMİ';
 const LISTE_SINIRI = 40;
 
-function tarihYaz(iso) {
-    return `<t:${Math.floor(new Date(iso).getTime() / 1000)}:D>`;
-}
+const tarihYaz = (iso) => `<t:${Math.floor(new Date(iso).getTime() / 1000)}:D>`;
+
+const kullaniciSecenegi = (o, aciklama) =>
+    o.setName('kullanici').setDescription(aciklama).setRequired(true);
 
 module.exports = [
     // ==================================================
     // /maas-listesi  →  <@kişi> • Rütbe • Maaş
     // ==================================================
     {
+        kategori: KATEGORI,
         adminOnly: true,
         data: new SlashCommandBuilder()
             .setName('maas-listesi')
@@ -52,12 +53,12 @@ module.exports = [
     // /maas-bilgi  →  seçilen kişinin detaylı maaş kartı
     // ==================================================
     {
+        kategori: KATEGORI,
         adminOnly: true,
         data: new SlashCommandBuilder()
             .setName('maas-bilgi')
             .setDescription('Seçilen personelin maaş detaylarını gösterir.')
-            .addUserOption((o) =>
-                o.setName('kullanici').setDescription('Personel').setRequired(true)),
+            .addUserOption((o) => kullaniciSecenegi(o, 'Personel')),
 
         async execute(interaction) {
             const kullanici = interaction.options.getUser('kullanici', true);
@@ -93,12 +94,12 @@ module.exports = [
     // /maas-ekle  (kişi zaten varsa günceller)
     // ==================================================
     {
+        kategori: KATEGORI,
         adminOnly: true,
         data: new SlashCommandBuilder()
             .setName('maas-ekle')
             .setDescription('Personeli maaş listesine ekler (varsa günceller).')
-            .addUserOption((o) =>
-                o.setName('kullanici').setDescription('Maaş alacak personel').setRequired(true))
+            .addUserOption((o) => kullaniciSecenegi(o, 'Maaş alacak personel'))
             .addStringOption((o) =>
                 o.setName('rutbe').setDescription('Rütbesi').setRequired(true).setMaxLength(100))
             .addIntegerOption((o) =>
@@ -129,12 +130,12 @@ module.exports = [
     // /maas-kaldir
     // ==================================================
     {
+        kategori: KATEGORI,
         adminOnly: true,
         data: new SlashCommandBuilder()
             .setName('maas-kaldir')
             .setDescription('Personeli maaş listesinden çıkarır.')
-            .addUserOption((o) =>
-                o.setName('kullanici').setDescription('Çıkarılacak personel').setRequired(true)),
+            .addUserOption((o) => kullaniciSecenegi(o, 'Çıkarılacak personel')),
 
         async execute(interaction) {
             const kullanici = interaction.options.getUser('kullanici', true);

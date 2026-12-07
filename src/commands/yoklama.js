@@ -9,6 +9,7 @@ module.exports = [
     // /rollcall
     // ==================================================
     {
+        kategori: '📋 PERSONEL SİSTEMİ',
         adminOnly: true,
         data: new SlashCommandBuilder()
             .setName('rollcall')

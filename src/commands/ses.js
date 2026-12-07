@@ -1,11 +1,17 @@
 const { SlashCommandBuilder, MessageFlags } = require('discord.js');
-const { joinVoiceChannel, getVoiceConnection, entersState, VoiceConnectionStatus } = require('@discordjs/voice');
+const {
+    joinVoiceChannel, getVoiceConnection, entersState, VoiceConnectionStatus,
+} = require('@discordjs/voice');
+const { gizli } = require('../lib/yardimcilar');
+
+const KATEGORI = '🔊 SES SİSTEMİ';
 
 module.exports = [
     // ==================================================
     // /sesegir
     // ==================================================
     {
+        kategori: KATEGORI,
         adminOnly: true,
         data: new SlashCommandBuilder()
             .setName('sesegir')
@@ -13,14 +19,14 @@ module.exports = [
 
         async execute(interaction) {
             if (!interaction.inGuild()) {
-                await interaction.reply({ content: '❌ Bu komut sunucuda kullanılabilir.', flags: MessageFlags.Ephemeral });
+                await gizli(interaction, '❌ Bu komut sunucuda kullanılabilir.');
                 return;
             }
 
             const kanal = interaction.member.voice?.channel;
 
             if (!kanal) {
-                await interaction.reply({ content: '❌ Önce bir ses kanalına gir.', flags: MessageFlags.Ephemeral });
+                await gizli(interaction, '❌ Önce bir ses kanalına gir.');
                 return;
             }
 
@@ -49,6 +55,7 @@ module.exports = [
     // /sestenayril
     // ==================================================
     {
+        kategori: KATEGORI,
         adminOnly: true,
         data: new SlashCommandBuilder()
             .setName('sestenayril')
@@ -56,20 +63,20 @@ module.exports = [
 
         async execute(interaction) {
             if (!interaction.inGuild()) {
-                await interaction.reply({ content: '❌ Bu komut sunucuda kullanılabilir.', flags: MessageFlags.Ephemeral });
+                await gizli(interaction, '❌ Bu komut sunucuda kullanılabilir.');
                 return;
             }
 
             const baglanti = getVoiceConnection(interaction.guildId);
 
             if (!baglanti) {
-                await interaction.reply({ content: '❌ Bot ses kanalında değil.', flags: MessageFlags.Ephemeral });
+                await gizli(interaction, '❌ Bot ses kanalında değil.');
                 return;
             }
 
             baglanti.destroy();
 
-            await interaction.reply({ content: '🔇 Bot ses kanalından ayrıldı.', flags: MessageFlags.Ephemeral });
+            await gizli(interaction, '🔇 Bot ses kanalından ayrıldı.');
         },
     },
 ];

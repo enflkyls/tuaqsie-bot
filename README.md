@@ -7,31 +7,57 @@
    ```
    npm install
    ```
-3. `.env.example` dosyasının adını `.env` yap ve içine token'ını yaz.
-4. Botu başlat:
+3. `.env.example` dosyasının adını `.env` yap, içine bot token'ını yaz.
+4. Developer Portal → Bot → **Server Members Intent**'i aç (`/dm-rol` için gerekli).
+5. Botu başlat:
    ```
    npm start
    ```
+
+> `.env` ve `*.db` dosyaları `.gitignore` içinde, GitHub'a gitmez. Token'ı asla koda yazma.
+
+## Komutlar
+
+| Sistem | Komutlar |
+| --- | --- |
+| Personel | `/rollcall` |
+| Maaş | `/maas-listesi` `/maas-bilgi` `/maas-ekle` `/maas-kaldir` |
+| Maazeret | `/maazeret-bildir` |
+| Rapor | `/gunluk-rapor` |
+| Görev | `/gorevcagrisi` |
+| Yönetim | `/durum` `/dm` `/dm-rol` |
+| Ses | `/sesegir` `/sestenayril` |
+| Diğer | `/yardim` (komut listesini kendisi üretir) |
 
 ## Klasör yapısı
 
 ```
 src/
-├── index.js              → Bot girişi, komut yükleme, hata yakalama
-├── config.js             → Kanal ID'leri, renkler, görev aralığı
-├── database.js           → SQLite tabloları ve tüm DB işlemleri
-├── commands/             → Slash komutları (kategori kategori)
-│   ├── gorev.js          → /gorevcagrisi
-│   ├── yoklama.js        → /rollcall
-│   ├── mesai.js          → /mesai-* komutları
-│   ├── maas.js           → /maas-listesi, /maas-bilgi, /maas-ekle, /maas-kaldir
-│   ├── yonetim.js        → /durum, /dm
-│   ├── ses.js            → /sesegir, /sestenayril
-│   └── yardim.js         → /yardim
-├── interactions/
-│   └── butonlar.js       → Mesai paneli + yoklama butonları
-└── lib/                  → Embed'ler ve yardımcı fonksiyonlar
+├── index.js                → Giriş: client, olay dinleyicileri, hata yakalama
+├── config.js               → Kanal/rol ID'leri, renkler
+├── commands/               → Slash komutları (sistem başına bir dosya)
+├── interactions/           → Buton ve form (modal) işleyicileri
+│   ├── index.js            → Etkileşimleri doğru özelliğe yönlendirir
+│   ├── yoklama.js
+│   ├── maazeret.js
+│   └── rapor.js
+├── database/               → SQLite: bağlantı + tablolar + her sistem için ayrı dosya
+└── lib/
+    ├── komutYukleyici.js   → commands/ klasörünü otomatik yükler
+    ├── yardimcilar.js      → Ortak yardımcı fonksiyonlar
+    └── *Paneli.js          → Embed ve buton tasarımları
 ```
 
-Yeni komut eklemek için `commands/` içindeki bir dosyanın dizisine
-`{ data, adminOnly, execute }` objesi eklemen yeterli, otomatik yüklenir.
+## Yeni komut ekleme
+
+`commands/` altındaki bir dosyanın dizisine şu objeyi ekle, başka bir yere dokunman gerekmez
+(`/yardim` listesi de kendiliğinden güncellenir):
+
+```js
+{
+    kategori: '📋 PERSONEL SİSTEMİ',   // /yardim'de hangi başlıkta görüneceği
+    adminOnly: true,                    // sadece yöneticiler (menüde de gizlenir)
+    data: new SlashCommandBuilder().setName('ornek').setDescription('Açıklama'),
+    async execute(interaction) { /* ... */ },
+}
+```
