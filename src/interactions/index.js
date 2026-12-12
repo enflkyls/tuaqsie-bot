@@ -1,6 +1,7 @@
 const yoklama = require('./yoklama');
 const maazeret = require('./maazeret');
 const rapor = require('./rapor');
+const duyuru = require('./duyuru');
 
 // Buton customId -> işleyici
 const butonlar = {
@@ -9,7 +10,7 @@ const butonlar = {
 };
 
 // Form (modal) customId öneki -> işleyici
-const modaller = [maazeret, rapor].map((m) => [m.modalOnek, m.modalIsle]);
+const modaller = [maazeret, rapor, duyuru].map((m) => [m.modalOnek, m.modalIsle]);
 
 /**
  * Buton ve form gönderimlerini ilgili özelliğe yönlendirir.

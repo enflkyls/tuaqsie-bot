@@ -61,12 +61,12 @@ function personelMi(interaction) {
 }
 
 /** Form (modal) içinde bir alan satırı oluşturur. */
-function formSatiri(customId, label, { paragraf = false, max = 1000, placeholder } = {}) {
+function formSatiri(customId, label, { paragraf = false, zorunlu = true, max = 1000, placeholder } = {}) {
     const alan = new TextInputBuilder()
         .setCustomId(customId)
         .setLabel(label)
         .setStyle(paragraf ? TextInputStyle.Paragraph : TextInputStyle.Short)
-        .setRequired(true)
+        .setRequired(zorunlu)
         .setMaxLength(max);
 
     if (placeholder) alan.setPlaceholder(placeholder);
