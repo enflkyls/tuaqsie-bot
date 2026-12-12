@@ -35,4 +35,10 @@ async function etkilesimIsle(interaction) {
     return false;
 }
 
-module.exports = { etkilesimIsle };
+module.exports = {
+    maas: require('./maas'),
+    yoklama: require('./yoklama'),
+    mesai: require('./mesai'),
+    maazeret: require('./maazeret'),
+    rapor: require('./rapor'),
+};

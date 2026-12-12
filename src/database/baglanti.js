@@ -36,6 +36,25 @@ db.exec(`
         tarih     TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS mesai_kanallari (
+        channel_id TEXT PRIMARY KEY
+    );
+
+    -- Her ses oturumu bir kayıttır. bitis NULL ise kişi şu an mesaidedir.
+    CREATE TABLE IF NOT EXISTS mesai_kayitlari (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id     TEXT NOT NULL,
+        kanal_id    TEXT NOT NULL,
+        baslangic   TEXT NOT NULL,
+        bitis       TEXT,
+        saniye      INTEGER NOT NULL DEFAULT 0,
+        son_gorulme TEXT NOT NULL
+    );
+
+    -- Bir kişinin aynı anda sadece 1 aktif mesaisi olabilir
+    CREATE UNIQUE INDEX IF NOT EXISTS aktif_mesai
+        ON mesai_kayitlari (user_id) WHERE bitis IS NULL;
+
     CREATE TABLE IF NOT EXISTS yoklamalar (
         message_id TEXT PRIMARY KEY,
         saat       TEXT NOT NULL,

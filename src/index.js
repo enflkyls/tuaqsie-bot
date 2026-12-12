@@ -4,6 +4,7 @@ const config = require('./config');
 const { yoneticiMi } = require('./lib/yardimcilar');
 const { komutlariYukle } = require('./lib/komutYukleyici');
 const { etkilesimIsle } = require('./interactions');
+const { sesDegisti, mesaiTakipBaslat } = require('./lib/mesaiTakip');
 
 if (!config.token) {
     console.error('❌ DISCORD_TOKEN bulunamadı! .env dosyasını kontrol et.');
@@ -17,7 +18,7 @@ if (!config.token) {
 const client = new Client({
     intents: [
         GatewayIntentBits.Guilds,
-        GatewayIntentBits.GuildVoiceStates, // /sesegir için gerekli
+        GatewayIntentBits.GuildVoiceStates, // /sesegir ve mesai takibi için gerekli
         GatewayIntentBits.GuildMembers,     // /dm-rol için gerekli (Developer Portal'dan açılmalı)
     ],
 });
@@ -35,6 +36,8 @@ client.once(Events.ClientReady, async (c) => {
     } catch (hata) {
         console.error('Slash komutları yüklenemedi:', hata);
     }
+
+    mesaiTakipBaslat(c);
 
     console.log('======================================');
     console.log(`BOT: ${c.user.tag}`);
@@ -88,6 +91,10 @@ client.on(Events.InteractionCreate, async (interaction) => {
     } catch (hata) {
         await hataBildir(interaction, hata);
     }
+});
+
+client.on(Events.VoiceStateUpdate, (eski, yeni) => {
+    sesDegisti(eski, yeni).catch((hata) => console.error('Mesai takip hatası:', hata));
 });
 
 process.on('unhandledRejection', (hata) => console.error('Yakalanmamış hata:', hata));
