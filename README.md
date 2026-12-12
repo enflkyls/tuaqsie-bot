@@ -2,7 +2,7 @@
 
 ## Kurulum
 
-1. Node.js 18 veya üstü kur.
+1. Node.js 22.13 veya üstü kur.
 2. Klasörde terminal aç:
    ```
    npm install
@@ -21,6 +21,7 @@
 | Sistem | Komutlar |
 | --- | --- |
 | Personel | `/rollcall` |
+| Mesai | `/mesai-kanal-ekle` `/mesai-kanal-kaldir` `/mesai-kanallari` `/mesai-istatistik` |
 | Maaş | `/maas-listesi` `/maas-bilgi` `/maas-ekle` `/maas-kaldir` |
 | Maazeret | `/maazeret-bildir` |
 | Rapor | `/gunluk-rapor` |
@@ -44,6 +45,7 @@ src/
 ├── database/               → SQLite: bağlantı + tablolar + her sistem için ayrı dosya
 └── lib/
     ├── komutYukleyici.js   → commands/ klasörünü otomatik yükler
+    ├── mesaiTakip.js       → Ses kanalına girince/çıkınca mesai başlatır/bitirir
     ├── yardimcilar.js      → Ortak yardımcı fonksiyonlar
     └── *Paneli.js          → Embed ve buton tasarımları
 ```

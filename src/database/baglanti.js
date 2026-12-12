@@ -1,8 +1,9 @@
 const path = require('node:path');
-const Database = require('better-sqlite3');
+// Node'un kendi SQLite modülü: ekstra paket ya da derleme gerektirmez (Node 22.13+)
+const { DatabaseSync } = require('node:sqlite');
 
-const db = new Database(path.join(__dirname, '..', '..', 'tuaqsie_holding.db'));
-db.pragma('journal_mode = WAL');
+const db = new DatabaseSync(path.join(__dirname, '..', '..', 'tuaqsie_holding.db'));
+db.exec('PRAGMA journal_mode = WAL');
 
 db.exec(`
     CREATE TABLE IF NOT EXISTS maas_kisileri (
